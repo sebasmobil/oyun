@@ -178,8 +178,8 @@ tr.editing-row td{background:rgba(224,92,48,.05)}
 .warn-text{font-size:12px;color:var(--gold);margin-top:6px}
 
 /* MODAL */
-.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px;min-height:100%}
-.modal-box{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:24px 20px;max-width:300px;width:100%;text-align:center}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px;box-sizing:border-box;overscroll-behavior:contain;touch-action:none}
+.modal-box{zoom:var(--fs,1);background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:24px 20px;max-width:300px;width:100%;text-align:center}
 .modal-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:8px;color:var(--text)}
 .modal-msg{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5}
 .modal-acts{display:flex;gap:10px;justify-content:center}
@@ -237,6 +237,16 @@ tr.editing-row td{background:rgba(224,92,48,.05)}
 .fs-preset{background:none;border:1px solid var(--border2);border-radius:20px;color:var(--text2);padding:6px 14px;font-size:13px;cursor:pointer}
 .fs-preset.on{border-color:var(--accent);color:var(--accent);font-weight:600}
 .fs-val{margin-left:auto;font-size:13px;color:var(--text2)}
+.chip-tap{cursor:pointer;user-select:none}
+.chip.sel{border-color:var(--accent);color:var(--accent);background:rgba(224,92,48,.08)}
+.chip-meta{font-size:11px;color:var(--text3);margin-left:6px}
+.hint{font-size:12px;color:var(--text3);margin-top:8px;line-height:1.4}
+.roster-area{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.roster-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text2);font-weight:500;margin-bottom:8px}
+.roster-edit{background:none;border:0;color:var(--accent);font-size:13px;cursor:pointer;padding:2px 4px}
+.roster-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.roster-row input{flex:1;min-width:0}
+.roster-del{flex-shrink:0;background:none;border:0;color:var(--red);font-size:22px;line-height:1;padding:2px 8px;cursor:pointer}
 .theme-seg{display:flex;border:1px solid var(--border2);border-radius:10px;overflow:hidden;background:var(--surface)}
 .theme-opt{background:none;border:0;color:var(--text2);padding:6px 9px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .theme-opt+.theme-opt{border-left:1px solid var(--border)}
@@ -245,7 +255,7 @@ tr.editing-row td{background:rgba(224,92,48,.05)}
 </head>
 <body>
 <div class="infobar">
-  <span>Pro 3.0</span>
+  <span>Pro 3.2</span>
   <span class="infobar-sep">|</span>
   <span>&#169;sebasmobil 2026</span>
   <span class="infobar-sep">|</span>
@@ -281,7 +291,7 @@ tr.editing-row td{background:rgba(224,92,48,.05)}
 
 <script>
 /*
- * 101 Okey Takip - Pro 3.0
+ * 101 Okey Takip - Pro 3.2
  * Copyright (C) 2026 sebasmobil
  *
  * This program is free software: you can redistribute it and/or modify
@@ -303,6 +313,8 @@ function save(d){localStorage.setItem(SK,JSON.stringify(d))}
 
 let S=load();
 if(!S.history)S.history=[];
+if(!Array.isArray(S.roster))S.roster=[];
+if(!Array.isArray(S.groups))S.groups=[];
 if(!S.theme)S.theme='dark';
 document.documentElement.dataset.theme=S.theme==='light'?'light':'';
 
@@ -346,7 +358,7 @@ function unlockScroll(){
   document.documentElement.style.overscrollBehavior='';
   window.scrollTo(0,y);
 }
-function render(fn){document.querySelectorAll('.rm-overlay').forEach(e=>e.remove());unlockScroll();view.innerHTML='';view.className='fade-in';fn()}
+function render(fn){document.querySelectorAll('.rm-overlay,.modal-overlay').forEach(e=>e.remove());unlockScroll();view.innerHTML='';view.className='fade-in';fn()}
 
 /* ===== MODAL HELPERS ===== */
 function showConfirm(title,msg,onYes){
@@ -361,11 +373,13 @@ function showConfirm(title,msg,onYes){
     </div>
   </div>`;
   app.appendChild(ov);
-  ov.querySelector('#mNo').onclick=()=>ov.remove();
-  ov.querySelector('#mYes').onclick=()=>{ov.remove();onYes()};
+  lockScroll();
+  const closeIt=()=>{ov.remove();if(!document.querySelector('.rm-overlay,.modal-overlay'))unlockScroll()};
+  ov.querySelector('#mNo').onclick=closeIt;
+  ov.querySelector('#mYes').onclick=()=>{closeIt();onYes()};
 }
 function showConfirmAction(title,msg,yesLabel,yesCls,onYes){
-  const app=document.querySelector('.app');
+  const app=document.body;
   const ov=document.createElement('div');ov.className='modal-overlay';
   ov.innerHTML=`<div class="modal-box">
     <div class="modal-title">${title}</div>
@@ -437,8 +451,22 @@ document.getElementById('newGameBtn').onclick=()=>{
 document.getElementById('histBtn').onclick=()=>render(renderHistory);
 
 /* ===== SETUP ===== */
-function renderSetup(){
-  const cur=S.current||{};
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+/* verilen kadro/ayarlarla boş bir set başlatır (yeni oyun, tekrar oyna, grup) */
+function startNewSet(src){
+  const rounds=src.rounds||7;
+  const pairs=(src.pairs||[]).map(p=>[...p]);
+  const scoreUnits=src.mode==='esli'?pairs:src.players.map(p=>[p]);
+  S.current={
+    players:[...src.players],mode:src.mode,rounds,partners:Object.assign({},src.partners||{}),pairs,scoreUnits,
+    scores:scoreUnits.map(()=>Array.from({length:rounds},()=>({val:null,penalties:[]}))),
+    startedAt:Date.now()
+  };
+  save(S);render(renderGame);
+}
+function renderSetup(preset){
+  const cur=preset||S.current||{};
+  let rosterEdit=false;
   let players=[...((cur.players&&cur.players.length)?cur.players:[])];
   let mode=cur.mode||'tekli';
   let rounds=cur.rounds||7;
@@ -446,12 +474,17 @@ function renderSetup(){
 
   view.innerHTML=`
   <div class="card">
+    <div class="card-title">Gruplar</div>
+    <div class="chip-list" id="grpList"></div>
+  </div>
+  <div class="card">
     <div class="card-title">Oyuncular</div>
     <div class="chip-list" id="chipList"></div>
     <div class="add-row">
       <input id="pname" placeholder="Oyuncu adı..." maxlength="16"/>
       <button class="btn btn-success" id="addP">+ Ekle</button>
     </div>
+    <div id="rosterArea" class="roster-area"></div>
   </div>
   <div class="card">
     <div class="card-title">Oyun Modu</div>
@@ -476,6 +509,14 @@ function renderSetup(){
       <span style="font-size:13px;color:var(--text2)">el oynanacak</span>
     </div>
   </div>
+  <div class="card">
+    <div class="card-title">Bu kadroyu grup olarak kaydet</div>
+    <div class="add-row">
+      <input id="gname" placeholder="Grup adı (örn. Cuma grubu)" maxlength="24" value="${esc(cur.groupName||'')}"/>
+      <button class="btn btn-success" id="saveG">Kaydet</button>
+    </div>
+    <div class="hint">Oyuncuları, eşleşmeleri, modu ve el sayısını kaydeder. Aynı adla kaydederseniz grup güncellenir.</div>
+  </div>
   <div style="margin-top:14px">
     <button class="btn btn-primary" id="startBtn" style="width:100%;padding:12px;font-size:15px;font-family:'Syne',sans-serif;font-weight:700">Oyunu Başlat</button>
   </div>`;
@@ -488,7 +529,7 @@ function renderSetup(){
         <span class="chip-rm" data-i="${i}">&times;</span>
       </div>`).join('')
       :'<div style="font-size:13px;color:var(--text3);padding:4px 0">Henüz oyuncu eklenmedi</div>';
-    cl.querySelectorAll('.chip-rm').forEach(b=>b.onclick=()=>{players.splice(+b.dataset.i,1);drawChips();drawPartners()});
+    cl.querySelectorAll('.chip-rm').forEach(b=>b.onclick=()=>{players.splice(+b.dataset.i,1);drawChips();drawPartners();drawRoster()});
   }
 
   function drawPartners(){
@@ -516,10 +557,107 @@ function renderSetup(){
 
   drawChips();drawPartners();
 
+  /* ekrandaki ayarları topla (başlatma ve grup kaydı için) */
+  function collectSetup(){
+    const rounds=parseInt(document.getElementById('roundCount').value)||7;
+    const finalPartners={};const pairs=[];
+    if(mode==='esli'){
+      const pm={};
+      view.querySelectorAll('.ps').forEach(sel=>{const pi=sel.dataset.pi,sd=+sel.dataset.side;if(!pm[pi])pm[pi]=[];pm[pi][sd]=sel.value});
+      Object.values(pm).forEach(pair=>{finalPartners[pair[0]]=pair[1];finalPartners[pair[1]]=pair[0];pairs.push([pair[0],pair[1]])});
+    }
+    return {players:[...players],mode,rounds,partners:finalPartners,pairs};
+  }
+  function loadPreset(p,name){
+    render(()=>renderSetup({players:[...p.players],mode:p.mode,rounds:p.rounds,partners:Object.assign({},p.partners||{}),groupName:name||''}));
+  }
+
+  /* GRUPLAR */
+  function drawGroups(){
+    const el=document.getElementById('grpList');
+    const last=S.history[0];
+    const items=[];
+    if(last)items.push(`<div class="chip chip-tap" data-last="1"><span>&#8635; Son set</span><span class="chip-meta">${last.players.length} kişi</span></div>`);
+    S.groups.forEach((g,i)=>items.push(`<div class="chip chip-tap" data-gi="${i}"><span>${esc(g.name)}</span><span class="chip-meta">${g.players.length} kişi &middot; ${g.mode==='esli'?'eşli':'tekli'}</span><span class="chip-rm" data-gd="${i}">&times;</span></div>`));
+    el.innerHTML=items.length?items.join(''):'<div class="hint" style="margin:0">Her hafta aynı kadroyla mı oynuyorsunuz? Aşağıdan "grup olarak kaydet" deyin, sonra tek dokunuşla yükleyin.</div>';
+    el.onclick=e=>{
+      const d=e.target.closest('[data-gd]');
+      if(d){
+        const g=S.groups[+d.dataset.gd];
+        showConfirmAction('Grubu Sil',`"${esc(g.name)}" grubu silinsin mi?`,'Evet, sil','btn-danger',()=>{S.groups.splice(+d.dataset.gd,1);save(S);drawGroups()});
+        return;
+      }
+      const c=e.target.closest('.chip-tap');if(!c)return;
+      if(c.dataset.last){const h=S.history[0];loadPreset(h,'')}
+      else{const g=S.groups[+c.dataset.gi];loadPreset(g,g.name)}
+    };
+  }
+  document.getElementById('saveG').onclick=()=>{
+    const name=document.getElementById('gname').value.trim();
+    if(!name){showToast('Grup adı yazın');return}
+    if(players.length<2){showToast('En az 2 oyuncu gerekli!');return}
+    if(mode==='esli'&&players.length%2!==0){showToast('Eşli için çift sayıda oyuncu gerekli!');return}
+    const st=collectSetup();
+    const g={id:Date.now(),name,players:st.players,mode:st.mode,rounds:st.rounds,partners:st.partners};
+    const ix=S.groups.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
+    if(ix>=0){g.id=S.groups[ix].id;S.groups[ix]=g}else S.groups.push(g);
+    save(S);drawGroups();showToast(ix>=0?'Grup güncellendi':'Grup kaydedildi');
+  };
+
+  /* KAYITLI OYUNCULAR (ekle / düzelt / sil) */
+  function renameRoster(i,nv){
+    nv=nv.trim().slice(0,16);const old=S.roster[i];
+    if(!nv||nv===old)return false;
+    if(S.roster.some((x,j)=>j!==i&&x.toLowerCase()===nv.toLowerCase())){showToast('Bu isim listede var');return false}
+    const swap=x=>x===old?nv:x;
+    S.roster[i]=nv;
+    players=players.map(swap);
+    const np={};Object.keys(partners).forEach(k=>{np[swap(k)]=swap(partners[k])});partners=np;
+    S.groups.forEach(g=>{g.players=g.players.map(swap);const gp={};Object.keys(g.partners||{}).forEach(k=>{gp[swap(k)]=swap(g.partners[k])});g.partners=gp});
+    save(S);drawChips();drawPartners();drawGroups();
+    return true;
+  }
+  function drawRoster(){
+    const el=document.getElementById('rosterArea');
+    const head=`<div class="roster-head"><span>Kayıtlı oyuncular</span><button class="roster-edit" id="rosterToggle">${rosterEdit?'Bitti':'Düzenle'}</button></div>`;
+    let body;
+    if(rosterEdit){
+      body=S.roster.map((n,i)=>`<div class="roster-row"><input class="roster-inp" data-ri="${i}" value="${esc(n)}" maxlength="16"/><button class="roster-del" data-rd="${i}" aria-label="Sil">&times;</button></div>`).join('')
+        +`<div class="roster-row"><input id="rnew" placeholder="Yeni oyuncu..." maxlength="16"/><button class="btn btn-success btn-sm" id="rnewBtn">+ Ekle</button></div>`;
+    }else{
+      body=S.roster.length
+        ?`<div class="chip-list">${S.roster.map((n,i)=>`<div class="chip chip-tap${players.includes(n)?' sel':''}" data-rt="${i}"><span>${esc(n)}</span></div>`).join('')}</div>`
+        :'<div class="hint" style="margin:0">Eklediğiniz oyuncular burada listelenir; dokununca oyuna eklenir.</div>';
+    }
+    el.innerHTML=head+body;
+    el.querySelector('#rosterToggle').onclick=()=>{rosterEdit=!rosterEdit;drawRoster()};
+    el.querySelectorAll('[data-rt]').forEach(c=>c.onclick=()=>{
+      const n=S.roster[+c.dataset.rt];const ix=players.indexOf(n);
+      if(ix>=0)players.splice(ix,1);else players.push(n);
+      drawChips();drawPartners();drawRoster();
+    });
+    el.querySelectorAll('.roster-inp').forEach(inp=>{
+      inp.onchange=()=>{if(!renameRoster(+inp.dataset.ri,inp.value))inp.value=S.roster[+inp.dataset.ri]};
+      inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};
+    });
+    el.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{S.roster.splice(+b.dataset.rd,1);save(S);drawRoster()});
+    const add=()=>{
+      const i=el.querySelector('#rnew');const v=i.value.trim();
+      if(!v)return;
+      if(S.roster.some(x=>x.toLowerCase()===v.toLowerCase())){showToast('Bu isim listede var');return}
+      S.roster.push(v);save(S);drawRoster();
+      const ni=document.getElementById('rnew');if(ni)ni.focus();
+    };
+    const nb=el.querySelector('#rnewBtn');if(nb){nb.onclick=add;el.querySelector('#rnew').onkeydown=e=>{if(e.key==='Enter')add()}}
+  }
+  drawGroups();drawRoster();
+
   document.getElementById('addP').onclick=()=>{
     const inp=document.getElementById('pname');const v=inp.value.trim();
     if(!v||players.includes(v))return;
-    players.push(v);inp.value='';drawChips();drawPartners();
+    players.push(v);inp.value='';
+    if(!S.roster.some(x=>x.toLowerCase()===v.toLowerCase())){S.roster.push(v);save(S)}
+    drawChips();drawPartners();drawRoster();
   };
   document.getElementById('pname').onkeydown=e=>{if(e.key==='Enter')document.getElementById('addP').click()};
 
@@ -530,26 +668,9 @@ function renderSetup(){
   document.getElementById('startBtn').onclick=()=>{
     if(players.length<2){showToast('En az 2 oyuncu gerekli!');return}
     if(mode==='esli'&&players.length%2!==0){showToast('Eşli oyun için çift sayıda oyuncu gerekli!');return}
-    rounds=parseInt(document.getElementById('roundCount').value)||7;
-    let finalPartners={};
-    let pairs=[];
-    if(mode==='esli'){
-      const sels=view.querySelectorAll('.ps');
-      const pm={};
-      sels.forEach(s=>{const pi=s.dataset.pi,sd=+s.dataset.side;if(!pm[pi])pm[pi]=[];pm[pi][sd]=s.value});
-      Object.values(pm).forEach(pair=>{
-        finalPartners[pair[0]]=pair[1];finalPartners[pair[1]]=pair[0];
-        pairs.push([pair[0],pair[1]]);
-      });
-    }
-    /* scores: eşli modda "pairs" başına bir giriş; tekli modda kişi başına */
-    let scoreUnits=mode==='esli'?pairs:players.map(p=>[p]);
-    S.current={
-      players,mode,rounds,partners:finalPartners,pairs,scoreUnits,
-      scores:scoreUnits.map(()=>Array.from({length:rounds},()=>({val:null,penalties:[]}))),
-      startedAt:Date.now()
-    };
-    save(S);render(renderGame);
+    const st=collectSetup();
+    players.forEach(p=>{if(!S.roster.some(x=>x.toLowerCase()===p.toLowerCase()))S.roster.push(p)});
+    startNewSet(st);
   };
 }
 
@@ -833,6 +954,8 @@ function renderGame(){
           scores:JSON.parse(JSON.stringify(scores)),totals,winnerUnits
         });
         S.current=null;save(S);render(renderHistory);
+        const justSaved=S.history[0];
+        showConfirmAction('Set kaydedildi','Aynı oyuncular ve eşleşmelerle yeni set başlatılsın mı?','Evet, yeni set','btn-success',()=>startNewSet(justSaved));
       });
     };
   }
@@ -918,7 +1041,7 @@ function drawHistList(){
       <div style="display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--surface)">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
           <span style="font-size:12px;color:var(--text3)">${fmtDate(h.date)} &middot; ${h.mode==='esli'?'Eşli':'Tekli'} &middot; ${h.rounds} el</span>
-          <button class="btn btn-sm btn-danger" id="delBtn_${hi}" style="flex-shrink:0">Sil</button>
+          <div style="display:flex;gap:6px;flex-shrink:0"><button class="btn btn-sm btn-success" id="againBtn_${hi}" title="Aynı oyuncu ve eşleşmelerle yeni set">Aynı kadroyla</button><button class="btn btn-sm btn-danger" id="delBtn_${hi}">Sil</button></div>
         </div>
         <div id="confirmRow_${hi}" style="display:none;background:rgba(208,69,69,.1);border:1px solid rgba(208,69,69,.3);border-radius:8px;padding:8px 10px;display:none">
           <span style="font-size:13px;color:var(--text);margin-right:10px">Silinsin mi?</span>
@@ -953,6 +1076,13 @@ function drawHistList(){
       S.history.splice(hi,1);
       save(S);
       drawHistList();
+    };
+    document.getElementById(`againBtn_${hi}`).onclick=e=>{
+      e.stopPropagation();
+      const src=S.history[hi];
+      const go=()=>startNewSet(src);
+      if(S.current)showConfirmAction('Yeni Set','Aktif oyun var! Mevcut oyun silinecek. Devam?','Evet, başlat','btn-danger',go);
+      else go();
     };
     detailArea.onclick=()=>renderHistDetail(hi);
     detailArea.style.cursor='pointer';
@@ -1073,7 +1203,7 @@ function setupPWA(){
   // Register Service Worker (inline blob)
   if('serviceWorker' in navigator){
     const swCode=`
-const CACHE='okey101-v12';
+const CACHE='okey101-v14';
 const ASSETS=[self.location.href.split('?')[0]];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
