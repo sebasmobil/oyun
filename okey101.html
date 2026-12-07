@@ -36,15 +36,15 @@
   --radius-lg:16px;
 }
 [data-theme="light"]{
-  --bg:#f4f2ee;
+  --bg:#ffffff;
   --surface:#ffffff;
-  --surface2:#f0ede8;
-  --surface3:#e8e4de;
-  --border:#d8d3cc;
-  --border2:#c0bab2;
-  --text:#1a1a1e;
-  --text2:#6b6860;
-  --text3:#a09c96;
+  --surface2:#f6f6f6;
+  --surface3:#eeeeee;
+  --border:#e6e6e6;
+  --border2:#d4d4d4;
+  --text:#161616;
+  --text2:#6a6a6a;
+  --text3:#9b9b9b;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{font-size:16px;position:relative;min-height:100%}
@@ -57,7 +57,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .infobar-link:hover{color:var(--text2)}
 
 /* LAYOUT */
-.app{max-width:820px;margin:0 auto;padding:20px 16px 60px;position:relative}
+.app{max-width:820px;margin:0 auto;padding:20px 16px 60px;position:relative;zoom:var(--fs,1)}
 .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--border)}
 .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-0.5px}
 .logo span{color:var(--accent)}
@@ -194,11 +194,58 @@ tr.editing-row td{background:rgba(224,92,48,.05)}
 .row-edit-btn:hover{color:var(--accent);background:rgba(224,92,48,.1)}
 .back-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer;margin-bottom:14px;padding:6px 10px;border-radius:var(--radius);border:1px solid var(--border)}
 .back-btn:hover{background:var(--surface2);color:var(--text)}
+
+.topbar{flex-wrap:wrap;row-gap:12px;margin-bottom:20px}
+.logo{white-space:nowrap}
+.topbar-actions .btn{white-space:nowrap}
+.rm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.rm-box{overscroll-behavior:contain;touch-action:pan-y;zoom:var(--fs,1);width:100%;max-width:480px;max-height:calc(92vh / var(--fs,1));max-height:calc(92dvh / var(--fs,1));overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);border-radius:18px 18px 0 0;padding:0 20px 28px}
+@media(min-width:600px){.rm-overlay{align-items:center}.rm-box{border-radius:18px}}
+.rm-head{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:16px 0 10px}
+.rm-title{font-family:'Syne',sans-serif;font-weight:700;font-size:17px}
+.rm-x{background:var(--red);border:1px solid var(--red);border-radius:20px;color:#fff;font-size:13px;font-weight:600;padding:7px 16px;cursor:pointer;white-space:nowrap}
+.rm-x:active{opacity:.85}
+.rm-unit{padding:12px 0;border-top:1px solid var(--border)}
+.rm-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rm-name{font-size:15px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rm-score{width:110px;box-sizing:border-box;text-align:right;font-size:20px;font-weight:600;padding:6px 10px;border:0;border-bottom:2px solid var(--border2);border-radius:0;background:transparent;color:var(--text);outline:none}
+.rm-score::placeholder{color:var(--text3);font-weight:400}
+.rm-score:focus{border-bottom-color:var(--accent)}
+.rm-finval{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--green);padding:6px 10px}
+.rm-opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.rm-tog{display:inline-flex;align-items:center;font-size:12px;color:var(--text2);padding:5px 12px;border:1px solid var(--border2);border-radius:20px;cursor:pointer;user-select:none}
+.rm-tog input{display:none}
+.rm-tog.on{color:var(--green);border-color:var(--green);background:rgba(63,160,104,.1)}
+.rm-opts select{width:auto;flex:none;font-size:12px;padding:4px 6px;border:1px solid var(--border2);border-radius:8px;background:transparent;color:var(--text)}
+.rm-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--red);padding:2px 4px 2px 10px;border:1px solid var(--red);border-radius:20px}
+.rm-chip select{border:0;color:var(--red);padding:2px}
+.rm-pen-x{background:none;border:0;color:var(--red);font-size:18px;line-height:1;padding:2px 6px;cursor:pointer}
+.rm-add{background:none;border:0;color:var(--text3);font-size:12px;padding:5px 6px;cursor:pointer}
+.rm-del{margin-top:14px}
+.topbar-tools{display:flex;align-items:center;gap:8px}
+.nav-row{flex:0 0 100%}
+.nav-row .btn{flex:1;padding:9px 12px;font-size:13px;text-align:center}
+.fs-btn{background:var(--surface);border:1px solid var(--border2);border-radius:10px;color:var(--text);padding:5px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.fs-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.fs-panel{flex:0 0 100%;display:none;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface2)}
+.fs-panel.open{display:flex}
+.fs-slide{display:flex;align-items:center;gap:12px}
+.fs-slide input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:28px}
+.fs-sm{font-size:12px;color:var(--text2)}
+.fs-lg{font-size:22px;color:var(--text2);line-height:1}
+.fs-presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fs-preset{background:none;border:1px solid var(--border2);border-radius:20px;color:var(--text2);padding:6px 14px;font-size:13px;cursor:pointer}
+.fs-preset.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.fs-val{margin-left:auto;font-size:13px;color:var(--text2)}
+.theme-seg{display:flex;border:1px solid var(--border2);border-radius:10px;overflow:hidden;background:var(--surface)}
+.theme-opt{background:none;border:0;color:var(--text2);padding:6px 9px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.theme-opt+.theme-opt{border-left:1px solid var(--border)}
+.theme-opt.on{background:var(--accent);color:#fff}
 </style>
 </head>
 <body>
 <div class="infobar">
-  <span>Pro 2.1</span>
+  <span>Pro 3.0</span>
   <span class="infobar-sep">|</span>
   <span>&#169;sebasmobil 2026</span>
   <span class="infobar-sep">|</span>
@@ -207,10 +254,26 @@ tr.editing-row td{background:rgba(224,92,48,.05)}
 <div class="app">
   <div class="topbar">
     <div class="logo">101 <span>Okey</span></div>
-    <div class="topbar-actions">
-      <button class="btn-icon" id="themeBtn" title="Tema değiştir">&#9680;</button>
-      <button class="btn btn-sm" id="histBtn">Geçmiş</button>
+    <div class="topbar-tools">
+      <button class="fs-btn" id="fsBtn" aria-label="Yazı boyutu" title="Yazı boyutu">Aa</button>
+      <div class="theme-seg" role="group" aria-label="Tema">
+        <button class="theme-opt" id="thDark" title="Koyu tema" aria-label="Koyu tema"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+        <button class="theme-opt" id="thLight" title="Açık tema" aria-label="Açık tema"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button>
+        <button class="theme-opt" id="thSys" title="Sistem temasını takip et" aria-label="Sistem teması"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" stroke="none"/><path d="M12 7.5a4.5 4.5 0 0 0 0 9z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="4.5" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button>
+      </div>
+    </div>
+    <div class="fs-panel" id="fsPanel">
+      <div class="fs-slide"><span class="fs-sm">A</span><input type="range" id="fsRange" min="70" max="200" step="5" aria-label="Yazı boyutu"/><span class="fs-lg">A</span></div>
+      <div class="fs-presets">
+        <button class="fs-preset" data-v="85">Küçük</button>
+        <button class="fs-preset" data-v="100">Orta</button>
+        <button class="fs-preset" data-v="125">Büyük</button>
+        <span class="fs-val" id="fsVal"></span>
+      </div>
+    </div>
+    <div class="topbar-actions nav-row">
       <button class="btn btn-sm" id="newGameBtn">Yeni Oyun</button>
+      <button class="btn btn-sm" id="histBtn">Geçmiş</button>
     </div>
   </div>
   <div id="view" class="fade-in"></div>
@@ -218,7 +281,7 @@ tr.editing-row td{background:rgba(224,92,48,.05)}
 
 <script>
 /*
- * 101 Okey Takip - Pro 2.1
+ * 101 Okey Takip - Pro 3.0
  * Copyright (C) 2026 sebasmobil
  *
  * This program is free software: you can redistribute it and/or modify
@@ -243,8 +306,47 @@ if(!S.history)S.history=[];
 if(!S.theme)S.theme='dark';
 document.documentElement.dataset.theme=S.theme==='light'?'light':'';
 
+/* YAZI BOYUTU (varsayılan %100; çubukla %70-%200) */
+function fsPct(){const v=+S.fontScale;return(v>=70&&v<=200)?v:100}
+function applyFs(){document.documentElement.style.setProperty('--fs',String(fsPct()/100))}
+applyFs();
+
+/* SİSTEM TEMASI (isteğe bağlı, varsayılan kapalı) */
+const sysMQ=(window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null);
+function sysTheme(){return(sysMQ&&!sysMQ.matches)?'light':'dark'}
+function applySysTheme(){
+  const t=sysTheme();
+  S.theme=t;
+  document.documentElement.dataset.theme=t==='light'?'light':'';
+}
+if(S.sysTheme)applySysTheme();
+if(sysMQ){
+  const onSys=()=>{if(S.sysTheme){applySysTheme();save(S)}};
+  if(sysMQ.addEventListener)sysMQ.addEventListener('change',onSys);
+  else if(sysMQ.addListener)sysMQ.addListener(onSys);
+}
+window.addEventListener('load',()=>{if(S.sysTheme)setTimeout(applySysTheme,0)});
+
 const view=document.getElementById('view');
-function render(fn){view.innerHTML='';view.className='fade-in';fn()}
+/* ARKA PLAN KAYDIRMA KİLİDİ (el giriş penceresi açıkken) */
+function lockScroll(){
+  if(document.body.dataset.locked!==undefined)return;
+  const y=window.scrollY||document.documentElement.scrollTop||0;
+  document.body.dataset.locked=String(y);
+  const st=document.body.style;
+  st.position='fixed';st.top='-'+y+'px';st.left='0';st.right='0';st.width='100%';
+  document.documentElement.style.overscrollBehavior='none';
+}
+function unlockScroll(){
+  if(document.body.dataset.locked===undefined)return;
+  const y=+document.body.dataset.locked||0;
+  delete document.body.dataset.locked;
+  const st=document.body.style;
+  st.position='';st.top='';st.left='';st.right='';st.width='';
+  document.documentElement.style.overscrollBehavior='';
+  window.scrollTo(0,y);
+}
+function render(fn){document.querySelectorAll('.rm-overlay').forEach(e=>e.remove());unlockScroll();view.innerHTML='';view.className='fade-in';fn()}
 
 /* ===== MODAL HELPERS ===== */
 function showConfirm(title,msg,onYes){
@@ -286,11 +388,43 @@ function showToast(msg){
 }
 
 /* THEME */
-document.getElementById('themeBtn').onclick=()=>{
-  S.theme=S.theme==='light'?'dark':'light';
-  document.documentElement.dataset.theme=S.theme==='light'?'light':'';
-  save(S);
-};
+const thBtns={dark:document.getElementById('thDark'),light:document.getElementById('thLight'),sys:document.getElementById('thSys')};
+function updateThemeBtns(){
+  const act=S.sysTheme?'sys':(S.theme==='light'?'light':'dark');
+  Object.keys(thBtns).forEach(k=>{
+    thBtns[k].classList.toggle('on',k===act);
+    thBtns[k].setAttribute('aria-pressed',k===act?'true':'false');
+  });
+}
+function setTheme(mode){
+  if(mode==='sys'){S.sysTheme=true;applySysTheme()}
+  else{
+    S.sysTheme=false;
+    S.theme=mode;
+    document.documentElement.dataset.theme=mode==='light'?'light':'';
+  }
+  save(S);updateThemeBtns();
+}
+thBtns.dark.onclick=()=>setTheme('dark');
+thBtns.light.onclick=()=>setTheme('light');
+thBtns.sys.onclick=()=>setTheme('sys');
+updateThemeBtns();
+setInterval(updateThemeBtns,1500); // ortak temadan gelen değişiklikleri yansıt
+
+/* yazı boyutu paneli */
+const fsBtn=document.getElementById('fsBtn'),fsPanel=document.getElementById('fsPanel'),
+      fsRange=document.getElementById('fsRange'),fsVal=document.getElementById('fsVal'),
+      fsPresets=[...document.querySelectorAll('.fs-preset')];
+function updateFsUi(){
+  const v=fsPct();
+  fsRange.value=v;fsVal.textContent='%'+v;
+  fsPresets.forEach(b=>b.classList.toggle('on',+b.dataset.v===v));
+}
+function setFs(v){S.fontScale=v;applyFs();save(S);updateFsUi()}
+fsBtn.onclick=()=>{const o=fsPanel.classList.toggle('open');fsBtn.classList.toggle('on',o)};
+fsRange.oninput=()=>setFs(+fsRange.value);
+fsPresets.forEach(b=>b.onclick=()=>setFs(+b.dataset.v));
+updateFsUi();
 
 /* TOP BUTTONS */
 document.getElementById('newGameBtn').onclick=()=>{
@@ -435,6 +569,7 @@ function renderGame(){
   function unitSub(ui){return mode==='esli'?'Çift puanı':''}
 
   let editingRound=null;
+  let editingIsNew=false;
   let pending={};/* ui -> {val, penalties:[{amount}]} */
 
   function filledCount(){return scores[0].filter(r=>r.val!==null).length}
@@ -462,35 +597,7 @@ function renderGame(){
       h+=`<tr class="${editing?'editing-row':''}"><td class="lft"><span style="display:flex;align-items:center;gap:5px">${r+1}. el${editBtn}</span></td>`;
       scoreUnits.forEach((_,ui)=>{
         const sc=scores[ui][r];
-        if(editing){
-          const pv=pending[ui]!==undefined?pending[ui].val:'';
-          const cezalar=pending[ui]?pending[ui].penalties:[];
-          const fin=pending[ui]?pending[ui].finish:false;
-          const finAmt=pending[ui]?pending[ui].finishAmt:101;
-          h+=`<td><div class="inp-cell">
-            <input class="sc-inp" type="number" inputmode="numeric" pattern="[0-9]*" data-ui="${ui}" value="${pv}" placeholder="puan" style="display:${fin?'none':'block'}"/>
-            ${fin?`<span style="font-size:18px;font-weight:700;color:var(--green);font-family:'Syne',sans-serif">-${finAmt}</span>`:''}
-            <div class="finish-row" style="display:flex;align-items:center;gap:5px;margin-top:3px;padding:4px 7px;border-radius:7px;border:1px dashed ${fin?'var(--green)':'var(--border)'};background:${fin?'rgba(63,160,104,.1)':'transparent'}">
-              <input type="checkbox" class="fin-chk" data-ui="${ui}" ${fin?'checked':''} style="width:14px;height:14px;accent-color:var(--green);cursor:pointer"/>
-              <span style="font-size:11px;color:${fin?'var(--green)':'var(--text3)'}">Bitirdi</span>
-              <select class="fin-amt" data-ui="${ui}" style="width:58px;padding:2px 4px;font-size:11px;border:1px solid var(--border2);border-radius:5px;background:var(--surface3);color:var(--text);opacity:${fin?1:.4};pointer-events:${fin?'auto':'none'}">
-                <option value="101"${finAmt===101?' selected':''}>-101</option>
-                <option value="100"${finAmt===100?' selected':''}>-100</option>
-              </select>
-            </div>
-            <div class="ceza-list" id="cl_${ui}">
-              ${cezalar.map((c,ci)=>`<div class="ceza-item">
-                <select class="ceza-sel" data-ui="${ui}" data-ci="${ci}">
-                  <option${c.amount===100?' selected':''}>100</option>
-                  <option${c.amount===101?' selected':''}>101</option>
-                </select>
-                <span style="font-size:11px;color:var(--text3)">ceza</span>
-                <button class="rm-ceza" data-ui="${ui}" data-ci="${ci}">&times;</button>
-              </div>`).join('')}
-            </div>
-            <button class="add-ceza-btn" data-ui="${ui}">+ ceza ekle</button>
-          </div></td>`;
-        } else if(filled){
+        if(filled){
           const pen=sc.penalties.reduce((a,p)=>a+p.amount,0);
           const finBadge=sc.finish?`<span class="finish-badge">-${sc.finishAmt||101}</span>`:'';
           h+=`<td><div class="sc-wrap">${sc.finish?'':` <span class="sc-val">${sc.val}</span>`}${finBadge}${sc.penalties.length?`<span class="ceza-badge">+${pen}</span>`:''}</div></td>`;
@@ -512,14 +619,10 @@ function renderGame(){
 
   function buildActions(){
     const fc=filledCount();
-    if(editingRound!==null){
-      return `<button class="btn btn-success" id="saveRound">Kaydet</button>
-              <button class="btn" id="cancelRound">Vazgeç</button>
-              ${scores[0][editingRound].val!==null?'<button class="btn btn-danger btn-sm" id="delRound">Bu eli sil</button>':''}`;
-    }
+    if(editingRound!==null)return '';
     const nextEmpty=scores[0].findIndex(r=>r.val===null);
     let a='';
-    if(nextEmpty>=0)a+=`<button class="btn btn-primary" id="addRound">${nextEmpty+1}. eli gir</button>`;
+    if(nextEmpty>=0)a+=`<button class="btn btn-primary" id="addRound">${nextEmpty+1}. eli ${(S.current.draft&&S.current.draft.round===nextEmpty)?'girmeye devam et':'gir'}</button>`;
     if(fc>0)a+=`<button class="btn btn-sm btn-danger" id="endSet">Seti bitir &amp; kaydet</button>`;
     return a;
   }
@@ -527,7 +630,141 @@ function renderGame(){
   function rerender(){
     document.getElementById('scoreTableWrap').innerHTML=buildTable();
     document.getElementById('roundActsWrap').innerHTML=buildActions();
+    updateElInfo();
     bindEvents();
+    syncModal();
+  }
+
+  /* ---- EL GİRİŞ PENCERESİ (anında otomatik kayıt) ---- */
+  function isComplete(){
+    return scoreUnits.every((_,ui)=>{const p=pending[ui];return p&&(p.finish||(p.val!==''&&p.val!==null&&p.val!==undefined))});
+  }
+  function hasData(){
+    return scoreUnits.some((_,ui)=>{const p=pending[ui];return p&&(p.finish||p.penalties.length||(p.val!==''&&p.val!==null&&p.val!==undefined))});
+  }
+  function refreshTable(){
+    document.getElementById('scoreTableWrap').innerHTML=buildTable();
+    updateElInfo();
+    bindEvents();
+  }
+  /* her değişiklikte çağrılır: taslağı ve (tamamsa) skor tablosunu hemen kaydeder */
+  function persist(){
+    const g=S.current;
+    if(isComplete()){
+      scoreUnits.forEach((_,ui)=>{
+        const p=pending[ui];const fin=!!p.finish;
+        scores[ui][editingRound]={val:fin?0:+p.val,penalties:p.penalties.map(c=>({amount:c.amount})),finish:fin,finishAmt:p.finishAmt||101};
+      });
+    }else if(editingIsNew){
+      scoreUnits.forEach((_,ui)=>{scores[ui][editingRound]={val:null,penalties:[]}});
+    }
+    if(editingIsNew)g.draft={round:editingRound,pending:JSON.parse(JSON.stringify(pending))};
+    g.scores=scores;
+    save(S);
+    refreshTable();
+  }
+  function closeRound(){
+    const g=S.current;
+    if(editingIsNew){
+      if(isComplete()||!hasData())delete g.draft;
+    }
+    editingRound=null;pending={};
+    save(S);rerender();
+  }
+  function openRound(r,isNew){
+    editingRound=r;editingIsNew=isNew;pending={};
+    const d=S.current.draft;
+    if(isNew&&d&&d.round===r&&d.pending){
+      pending=JSON.parse(JSON.stringify(d.pending));
+    }else{
+      scoreUnits.forEach((_,ui)=>{
+        const sc=scores[ui][r];
+        pending[ui]=isNew
+          ?{val:'',penalties:[],finish:false,finishAmt:101}
+          :{val:sc.val,penalties:sc.penalties.map(c=>({amount:c.amount})),finish:sc.finish||false,finishAmt:sc.finishAmt||101};
+      });
+    }
+    rerender();
+  }
+
+  function syncModal(){
+    let ov=document.querySelector('.rm-overlay');
+    if(editingRound===null){if(ov)ov.remove();unlockScroll();return}
+    const fresh=!ov;
+    if(!ov){
+      ov=document.createElement('div');ov.className='rm-overlay';
+      ov.innerHTML='<div class="rm-box"></div>';
+      document.body.appendChild(ov);
+      lockScroll();
+      /* pencere dışındaki dokunmatik kaydırmayı engelle (iOS) */
+      ov.addEventListener('touchmove',e=>{if(!e.target.closest('.rm-box'))e.preventDefault()},{passive:false});
+    }
+    const box=ov.firstChild;
+    const st=box.scrollTop;
+    const isEdit=!editingIsNew;
+    let h=`<div class="rm-head"><div class="rm-title">${editingRound+1}. el${isEdit?' &middot; düzenle':''}</div><button class="rm-x" id="rmX" aria-label="Kapat">Kapat &times;</button></div>`;
+    scoreUnits.forEach((_,ui)=>{
+      const p=pending[ui];
+      const fin=!!p.finish,amt=p.finishAmt||101;
+      h+=`<div class="rm-unit">
+        <div class="rm-line">
+          <div class="rm-name">${unitLabel(ui)}</div>
+          ${fin
+            ?`<div class="rm-finval">-${amt}</div>`
+            :`<input class="rm-score" type="number" inputmode="numeric" pattern="[0-9]*" data-ui="${ui}" placeholder="puan" value="${(p.val===''||p.val===null||p.val===undefined)?'':p.val}"/>`}
+        </div>
+        <div class="rm-opts">
+          <label class="rm-tog${fin?' on':''}"><input type="checkbox" class="rm-chk" data-ui="${ui}" ${fin?'checked':''}/>Bitirdi</label>
+          ${fin?`<select class="rm-amt" data-ui="${ui}"><option value="101"${amt===101?' selected':''}>-101</option><option value="100"${amt===100?' selected':''}>-100</option></select>`:''}
+          ${p.penalties.map((c,ci)=>`<span class="rm-chip">ceza
+            <select class="rm-pen-sel" data-ui="${ui}" data-ci="${ci}"><option value="100"${c.amount===100?' selected':''}>100</option><option value="101"${c.amount===101?' selected':''}>101</option></select>
+            <button class="rm-pen-x" data-ui="${ui}" data-ci="${ci}" aria-label="Cezayı sil">&times;</button></span>`).join('')}
+          <button class="rm-add" data-ui="${ui}">+ ceza</button>
+        </div>
+      </div>`;
+    });
+    if(isEdit)h+=`<button class="btn btn-danger btn-sm rm-del" id="rmDel">Bu eli sil</button>`;
+    box.innerHTML=h;
+    box.scrollTop=st;
+
+    box.querySelector('#rmX').onclick=closeRound;
+    const del=box.querySelector('#rmDel');
+    if(del)del.onclick=()=>{
+      scoreUnits.forEach((_,ui)=>{scores[ui][editingRound]={val:null,penalties:[]}});
+      editingRound=null;pending={};S.current.scores=scores;save(S);rerender();
+    };
+    box.querySelectorAll('.rm-score').forEach(inp=>{
+      const ui=+inp.dataset.ui;
+      inp.oninput=()=>{pending[ui].val=inp.value===''?'':+inp.value;persist()};
+      inp.onkeydown=e=>{
+        if(e.key!=='Enter')return;
+        e.preventDefault();
+        const all=[...box.querySelectorAll('.rm-score')];
+        const nx=all[all.indexOf(inp)+1];
+        if(nx)nx.focus();else inp.blur();
+      };
+    });
+    box.querySelectorAll('.rm-chk').forEach(c=>{
+      const ui=+c.dataset.ui;
+      c.onchange=()=>{pending[ui].finish=c.checked;persist();syncModal()};
+    });
+    box.querySelectorAll('.rm-amt').forEach(sel=>{
+      const ui=+sel.dataset.ui;
+      sel.onchange=()=>{pending[ui].finishAmt=+sel.value;persist();syncModal()};
+    });
+    box.querySelectorAll('.rm-add').forEach(b=>{
+      const ui=+b.dataset.ui;
+      b.onclick=()=>{pending[ui].penalties.push({amount:101});persist();syncModal()};
+    });
+    box.querySelectorAll('.rm-pen-x').forEach(b=>{
+      const ui=+b.dataset.ui,ci=+b.dataset.ci;
+      b.onclick=()=>{pending[ui].penalties.splice(ci,1);persist();syncModal()};
+    });
+    box.querySelectorAll('.rm-pen-sel').forEach(sel=>{
+      const ui=+sel.dataset.ui,ci=+sel.dataset.ci;
+      sel.onchange=()=>{pending[ui].penalties[ci].amount=+sel.value;persist()};
+    });
+    if(fresh){const f=box.querySelector('.rm-score');if(f)setTimeout(()=>f.focus(),60)}
   }
 
   function bindEvents(){
@@ -580,19 +817,10 @@ function renderGame(){
       editingRound=null;pending={};S.current.scores=scores;save(S);rerender();
     };
     const addBtn=document.getElementById('addRound');
-    if(addBtn)addBtn.onclick=()=>{
-      editingRound=scores[0].findIndex(r=>r.val===null);
-      pending={};scoreUnits.forEach((_,ui)=>{pending[ui]={val:'',penalties:[],finish:false,finishAmt:101}});rerender();
-    };
+    if(addBtn)addBtn.onclick=()=>openRound(scores[0].findIndex(r=>r.val===null),true);
     /* per-row edit buttons */
     view.querySelectorAll('.row-edit-btn').forEach(btn=>{
-      btn.onclick=()=>{
-        const r=+btn.dataset.r;
-        editingRound=r;
-        pending={};
-        scoreUnits.forEach((_,ui)=>{pending[ui]={val:scores[ui][r].val,penalties:[...scores[ui][r].penalties],finish:scores[ui][r].finish||false,finishAmt:scores[ui][r].finishAmt||101}});
-        rerender();
-      };
+      btn.onclick=()=>openRound(+btn.dataset.r,false);
     });
     const endBtn=document.getElementById('endSet');
     if(endBtn)endBtn.onclick=()=>{
@@ -672,7 +900,9 @@ function renderStats(el){
 
 /* ===== HISTORY ===== */
 function renderHistory(){
-  view.innerHTML=`<div class="card"><div class="card-title">Geçmiş Setler</div><div id="hl"></div></div>`;
+  view.innerHTML=(S.current?`<div class="back-btn" id="backGame">&#8592; Oyuna Dön</div>`:'')+`<div class="card"><div class="card-title">Geçmiş Setler</div><div id="hl"></div></div>`;
+  const bg=document.getElementById('backGame');
+  if(bg)bg.onclick=()=>render(renderGame);
   drawHistList();
 }
 
@@ -843,11 +1073,11 @@ function setupPWA(){
   // Register Service Worker (inline blob)
   if('serviceWorker' in navigator){
     const swCode=`
-const CACHE='okey101-v2';
+const CACHE='okey101-v12';
 const ASSETS=[self.location.href.split('?')[0]];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res&&res.status===200){const clone=res.clone();caches.open(CACHE).then(c=>c.put(e.request,clone))}return res})))});
+self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).then(res=>{if(res&&res.status===200){const clone=res.clone();caches.open(CACHE).then(c=>c.put(e.request,clone))}return res}).catch(()=>caches.match(e.request)))});
     `;
     const swBlob=new Blob([swCode],{type:'application/javascript'});
     const swUrl=URL.createObjectURL(swBlob);
