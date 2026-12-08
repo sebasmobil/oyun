@@ -247,6 +247,18 @@ tr.editing-row td{background:rgba(224,92,48,.05)}
 .roster-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .roster-row input{flex:1;min-width:0}
 .roster-del{flex-shrink:0;background:none;border:0;color:var(--red);font-size:22px;line-height:1;padding:2px 8px;cursor:pointer}
+.hsel{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3);cursor:pointer}
+.hsel input{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0}
+.sum-n{font-weight:400;color:var(--text3);margin-left:8px;text-transform:none;letter-spacing:0}
+.sum-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.sum-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface2)}
+.sum-row.win{border-color:var(--green)}
+.sum-rank{width:20px;color:var(--text3);font-size:13px}
+.sum-name{flex:1;min-width:0;font-size:14px;font-weight:500}
+.sum-name small{color:var(--text3);font-weight:400}
+.sum-total{font-family:'Syne',sans-serif;font-weight:700;font-size:18px}
+.sum-row.win .sum-total{color:var(--green)}
+.sum-acts{display:flex;gap:8px;flex-wrap:wrap}
 .theme-seg{display:flex;border:1px solid var(--border2);border-radius:10px;overflow:hidden;background:var(--surface)}
 .theme-opt{background:none;border:0;color:var(--text2);padding:6px 9px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .theme-opt+.theme-opt{border-left:1px solid var(--border)}
@@ -255,7 +267,7 @@ tr.editing-row td{background:rgba(224,92,48,.05)}
 </head>
 <body>
 <div class="infobar">
-  <span>Pro 3.2</span>
+  <span>Pro 3.5</span>
   <span class="infobar-sep">|</span>
   <span>&#169;sebasmobil 2026</span>
   <span class="infobar-sep">|</span>
@@ -291,7 +303,7 @@ tr.editing-row td{background:rgba(224,92,48,.05)}
 
 <script>
 /*
- * 101 Okey Takip - Pro 3.2
+ * 101 Okey Takip - Pro 3.5
  * Copyright (C) 2026 sebasmobil
  *
  * This program is free software: you can redistribute it and/or modify
@@ -394,9 +406,11 @@ function showConfirmAction(title,msg,yesLabel,yesCls,onYes){
   ov.querySelector('#mYes').onclick=()=>{ov.remove();onYes()};
 }
 function showToast(msg){
-  const app=document.querySelector('.app');
+  const app=document.body;
+  document.querySelectorAll('.sbm-toast').forEach(x=>x.remove());
   const t=document.createElement('div');
-  t.style.cssText='position:absolute;bottom:30px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--border2);color:var(--text);padding:10px 18px;border-radius:30px;font-size:13px;z-index:999;white-space:nowrap';
+  t.className='sbm-toast';
+  t.style.cssText='position:fixed;bottom:calc(30px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--border2);color:var(--text);padding:10px 18px;border-radius:30px;font-size:13px;z-index:1000;max-width:90vw;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.25)';
   t.textContent=msg;app.appendChild(t);
   setTimeout(()=>t.remove(),2200);
 }
@@ -451,6 +465,7 @@ document.getElementById('newGameBtn').onclick=()=>{
 document.getElementById('histBtn').onclick=()=>render(renderHistory);
 
 /* ===== SETUP ===== */
+function cleanName(t){return String(t).replace(/[<>&"`]/g,'').replace(/\s+/g,' ').trim()}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 /* verilen kadro/ayarlarla boş bir set başlatır (yeni oyun, tekrar oyna, grup) */
 function startNewSet(src){
@@ -553,6 +568,15 @@ function renderSetup(preset){
         <span class="pair-vs">&amp;</span>
         <select class="ps" data-pi="${pi}" data-side="1">${players.map(p=>`<option${p===pair[1]?' selected':''}>${p}</option>`).join('')}</select>
       </div>`).join('');
+    const sels=[...el.querySelectorAll('.ps')];
+    sels.forEach(sel=>{
+      sel.dataset.prev=sel.value;
+      sel.onchange=()=>{
+        const old=sel.dataset.prev,nv=sel.value;
+        sels.forEach(o=>{if(o!==sel&&o.value===nv)o.value=old});
+        sels.forEach(o=>{o.dataset.prev=o.value});
+      };
+    });
   }
 
   drawChips();drawPartners();
@@ -593,11 +617,12 @@ function renderSetup(preset){
     };
   }
   document.getElementById('saveG').onclick=()=>{
-    const name=document.getElementById('gname').value.trim();
+    const name=cleanName(document.getElementById('gname').value);
     if(!name){showToast('Grup adı yazın');return}
     if(players.length<2){showToast('En az 2 oyuncu gerekli!');return}
     if(mode==='esli'&&players.length%2!==0){showToast('Eşli için çift sayıda oyuncu gerekli!');return}
     const st=collectSetup();
+    if(st.mode==='esli'&&new Set(st.pairs.flat()).size!==st.players.length){showToast('Her oyuncu yalnızca bir çiftte olmalı');return}
     const g={id:Date.now(),name,players:st.players,mode:st.mode,rounds:st.rounds,partners:st.partners};
     const ix=S.groups.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
     if(ix>=0){g.id=S.groups[ix].id;S.groups[ix]=g}else S.groups.push(g);
@@ -606,7 +631,7 @@ function renderSetup(preset){
 
   /* KAYITLI OYUNCULAR (ekle / düzelt / sil) */
   function renameRoster(i,nv){
-    nv=nv.trim().slice(0,16);const old=S.roster[i];
+    nv=cleanName(nv).slice(0,16);const old=S.roster[i];
     if(!nv||nv===old)return false;
     if(S.roster.some((x,j)=>j!==i&&x.toLowerCase()===nv.toLowerCase())){showToast('Bu isim listede var');return false}
     const swap=x=>x===old?nv:x;
@@ -642,7 +667,7 @@ function renderSetup(preset){
     });
     el.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{S.roster.splice(+b.dataset.rd,1);save(S);drawRoster()});
     const add=()=>{
-      const i=el.querySelector('#rnew');const v=i.value.trim();
+      const i=el.querySelector('#rnew');const v=cleanName(i.value);
       if(!v)return;
       if(S.roster.some(x=>x.toLowerCase()===v.toLowerCase())){showToast('Bu isim listede var');return}
       S.roster.push(v);save(S);drawRoster();
@@ -653,7 +678,7 @@ function renderSetup(preset){
   drawGroups();drawRoster();
 
   document.getElementById('addP').onclick=()=>{
-    const inp=document.getElementById('pname');const v=inp.value.trim();
+    const inp=document.getElementById('pname');const v=cleanName(inp.value);
     if(!v||players.includes(v))return;
     players.push(v);inp.value='';
     if(!S.roster.some(x=>x.toLowerCase()===v.toLowerCase())){S.roster.push(v);save(S)}
@@ -669,6 +694,7 @@ function renderSetup(preset){
     if(players.length<2){showToast('En az 2 oyuncu gerekli!');return}
     if(mode==='esli'&&players.length%2!==0){showToast('Eşli oyun için çift sayıda oyuncu gerekli!');return}
     const st=collectSetup();
+    if(st.mode==='esli'&&new Set(st.pairs.flat()).size!==st.players.length){showToast('Her oyuncu yalnızca bir çiftte olmalı');return}
     players.forEach(p=>{if(!S.roster.some(x=>x.toLowerCase()===p.toLowerCase()))S.roster.push(p)});
     startNewSet(st);
   };
@@ -1009,7 +1035,7 @@ function renderGame(){
 function renderStats(el){
   const g=S.current;if(!g){el.innerHTML='<div class="empty">Aktif oyun yok.</div>';return}
   const {scoreUnits,scores,mode}=g;
-  function unitTotal(ui){return scores[ui].reduce((s,r)=>s+(r.val||0)+r.penalties.reduce((a,p)=>a+p.amount,0),0)}
+  function unitTotal(ui){return scores[ui].reduce((s,r)=>s+(r.val||0)+r.penalties.reduce((a,p)=>a+p.amount,0)+(r.finish?-(r.finishAmt||101):0),0)}
   function unitLabel(ui){return mode==='esli'?scoreUnits[ui].join(' & '):scoreUnits[ui][0]}
   const totals=scoreUnits.map((_,ui)=>unitTotal(ui));const mn=Math.min(...totals);
   const penCounts=scoreUnits.map((_,ui)=>scores[ui].reduce((s,r)=>s+r.penalties.length,0));
@@ -1022,11 +1048,49 @@ function renderStats(el){
 }
 
 /* ===== HISTORY ===== */
+let histSel=new Set();
+function histSummaryRows(){
+  const sel=S.history.filter(h=>histSel.has(h.id));
+  const map=new Map();
+  sel.forEach(h=>h.scoreUnits.forEach((u,ui)=>{
+    const k=h.mode==='esli'?u.join(' & '):u[0];
+    const m=map.get(k)||{name:k,total:0,n:0};
+    m.total+=h.totals[ui];m.n++;map.set(k,m);
+  }));
+  return {sets:sel.length,rows:[...map.values()].sort((a,b)=>a.total-b.total)};
+}
+function drawSummary(){
+  const el=document.getElementById('sumCard');
+  if(!el)return;
+  if(S.history.length<2){el.style.display='none';return}
+  el.style.display='';
+  histSel=new Set([...histSel].filter(id=>S.history.some(h=>h.id===id)));
+  const {sets,rows}=histSummaryRows();
+  const lastDay=new Date(S.history[0].date).toDateString();
+  const dayBtn=`<button class="btn btn-sm" id="selDay">Son günün setlerini seç</button>`;
+  if(!sets){
+    el.innerHTML=`<div class="card-title">Set Toplamı</div><div class="hint" style="margin:0 0 10px">Aynı kadroyla oynanan setleri aşağıdan işaretleyin, toplam puanı burada görün.</div>${dayBtn}`;
+  }else{
+    const mn=rows[0].total;
+    el.innerHTML=`<div class="card-title">Set Toplamı <span class="sum-n">${sets} set seçili</span></div>
+      <div class="sum-list">${rows.map((r,i)=>`<div class="sum-row${r.total===mn?' win':''}"><span class="sum-rank">${i+1}</span><span class="sum-name">${esc(r.name)}${r.n<sets?` <small>(${r.n} set)</small>`:''}</span><span class="sum-total">${r.total}</span></div>`).join('')}</div>
+      <div class="sum-acts">${dayBtn}<button class="btn btn-sm" id="selClear">Seçimi temizle</button></div>`;
+  }
+  const syncChecks=()=>S.history.forEach((h,hi)=>{const c=document.getElementById(`hsel_${hi}`);if(c)c.checked=histSel.has(h.id)});
+  const d=el.querySelector('#selDay');
+  if(d)d.onclick=()=>{
+    histSel=new Set(S.history.filter(h=>new Date(h.date).toDateString()===lastDay).map(h=>h.id));
+    drawSummary();syncChecks();
+  };
+  const c=el.querySelector('#selClear');
+  if(c)c.onclick=()=>{histSel=new Set();drawSummary();syncChecks()};
+}
 function renderHistory(){
-  view.innerHTML=(S.current?`<div class="back-btn" id="backGame">&#8592; Oyuna Dön</div>`:'')+`<div class="card"><div class="card-title">Geçmiş Setler</div><div id="hl"></div></div>`;
+  view.innerHTML=(S.current?`<div class="back-btn" id="backGame">&#8592; Oyuna Dön</div>`:'')+`<div class="card" id="sumCard"></div><div class="card"><div class="card-title">Geçmiş Setler</div><div id="hl"></div></div>`;
   const bg=document.getElementById('backGame');
   if(bg)bg.onclick=()=>render(renderGame);
   drawHistList();
+  drawSummary();
 }
 
 function drawHistList(){
@@ -1040,7 +1104,7 @@ function drawHistList(){
     wrap.innerHTML=`
       <div style="display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--surface)">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-          <span style="font-size:12px;color:var(--text3)">${fmtDate(h.date)} &middot; ${h.mode==='esli'?'Eşli':'Tekli'} &middot; ${h.rounds} el</span>
+          <label class="hsel"><input type="checkbox" id="hsel_${hi}" ${histSel.has(h.id)?'checked':''}/><span>${fmtDate(h.date)} &middot; ${h.mode==='esli'?'Eşli':'Tekli'} &middot; ${h.rounds} el</span></label>
           <div style="display:flex;gap:6px;flex-shrink:0"><button class="btn btn-sm btn-success" id="againBtn_${hi}" title="Aynı oyuncu ve eşleşmelerle yeni set">Aynı kadroyla</button><button class="btn btn-sm btn-danger" id="delBtn_${hi}">Sil</button></div>
         </div>
         <div id="confirmRow_${hi}" style="display:none;background:rgba(208,69,69,.1);border:1px solid rgba(208,69,69,.3);border-radius:8px;padding:8px 10px;display:none">
@@ -1076,6 +1140,7 @@ function drawHistList(){
       S.history.splice(hi,1);
       save(S);
       drawHistList();
+      drawSummary();
     };
     document.getElementById(`againBtn_${hi}`).onclick=e=>{
       e.stopPropagation();
@@ -1083,6 +1148,10 @@ function drawHistList(){
       const go=()=>startNewSet(src);
       if(S.current)showConfirmAction('Yeni Set','Aktif oyun var! Mevcut oyun silinecek. Devam?','Evet, başlat','btn-danger',go);
       else go();
+    };
+    document.getElementById(`hsel_${hi}`).onchange=e=>{
+      if(e.target.checked)histSel.add(h.id);else histSel.delete(h.id);
+      drawSummary();
     };
     detailArea.onclick=()=>renderHistDetail(hi);
     detailArea.style.cursor='pointer';
@@ -1105,7 +1174,7 @@ function renderHistDetail(hi){
           scoreUnits.map((_,ui)=>{
             const sc=scores[ui][r];const pen=sc.penalties.reduce((a,p)=>a+p.amount,0);
             const finBadge=sc.finish?`<span class="finish-badge">-${sc.finishAmt||101}</span>`:'';
-            return `<td><div class="sc-wrap"><span class="sc-val">${sc.val!==null?sc.val:'—'}</span>${finBadge}${sc.penalties.length?`<span class="ceza-badge">+${pen}</span>`:''}</div></td>`;
+            return `<td><div class="sc-wrap">${sc.finish?'':`<span class="sc-val">${sc.val!==null?sc.val:'—'}</span>`}${finBadge}${sc.penalties.length?`<span class="ceza-badge">+${pen}</span>`:''}</div></td>`;
           }).join('')
         }</tr>`).join('')}
         <tr class="total-row"><td class="lft">Toplam</td>${scoreUnits.map((_,ui)=>{
@@ -1203,7 +1272,7 @@ function setupPWA(){
   // Register Service Worker (inline blob)
   if('serviceWorker' in navigator){
     const swCode=`
-const CACHE='okey101-v14';
+const CACHE='okey101-v17';
 const ASSETS=[self.location.href.split('?')[0]];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
